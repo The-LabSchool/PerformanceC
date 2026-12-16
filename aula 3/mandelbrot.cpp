@@ -79,6 +79,22 @@ std::unique_ptr<color_t[]> fill_mandelbrot(const int width, const int height, co
     return img;
 }
 
+void invert_mandelbrot(std::unique_ptr<color_t[]> &img, const int width, const int height)
+{
+    for (int row = 0; row < height; row++)
+    {
+        for (int col = 0; col < width; col++)
+        {
+            uint32_t pixel = img[row * width + col];
+            uint8_t r = RGBA_R(pixel);
+            uint8_t g = RGBA_G(pixel);
+            uint8_t b = RGBA_B(pixel);
+
+            img[row * width + col] = RGBA(255 - r, 255 - g, 255 - b, 255);
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     const int width = (argc > 1) ? atoi(argv[1]) : 1200;
@@ -89,6 +105,8 @@ int main(int argc, char *argv[])
     const double y_min = -1.2, y_max = 1.2;
 
     std::unique_ptr<color_t[]> img = fill_mandelbrot(width, height, max_iter, y_max, x_max, y_min, x_min);
+
+    // invert_mandelbrot(img, width, height);
 
     if (!stbi_write_png("mandel.png", width, height, COMP, img.get(), sizeof(color_t) * width))
     {
